@@ -32,6 +32,68 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
     <!-- Custom CSS -->
     <link rel="stylesheet" href="../css/style.css?v=20261018">
+    <!-- Analítica con consentimiento: Microsoft Clarity SOLO se carga si el usuario acepta el banner -->
+    <style>
+    #cookie-consent{position:fixed;left:50%;bottom:1.25rem;transform:translateX(-50%);z-index:9999;max-width:620px;width:calc(100% - 2rem);background:rgba(18,18,43,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--neon-blue,#00e5ff);border-radius:16px;padding:1.25rem 1.5rem;box-shadow:0 0 32px rgba(0,229,255,.35);color:#e8e8f0;font-size:.95rem;animation:cc-in .6s cubic-bezier(.22,1,.36,1) .8s both}
+    @keyframes cc-in{from{opacity:0;transform:translate(-50%,120%)}to{opacity:1;transform:translate(-50%,0)}}
+    #cookie-consent .cc-title{display:flex;align-items:center;gap:.5rem;font-weight:700;margin-bottom:.5rem;color:var(--neon-blue,#00e5ff)}
+    #cookie-consent p{margin:0 0 1rem;line-height:1.5}
+    #cookie-consent a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+    #cookie-consent .cc-actions{display:flex;gap:.75rem;justify-content:flex-end;align-items:center;flex-wrap:wrap}
+    #cookie-consent button{border-radius:10px;cursor:pointer;font-weight:600}
+    #cookie-consent #cc-accept{background:var(--neon-blue,#00e5ff);color:#0a0a1a;border:1px solid var(--neon-blue,#00e5ff);padding:.6rem 1.8rem;font-size:1rem;animation:cc-pulse 2.2s ease-in-out infinite}
+    @keyframes cc-pulse{0%,100%{box-shadow:0 0 0 0 rgba(0,229,255,.55)}50%{box-shadow:0 0 0 10px rgba(0,229,255,0)}}
+    #cookie-consent #cc-reject{background:transparent;color:#9a9ab0;border:1px solid #3a3a55;padding:.5rem 1rem;font-size:.85rem}
+    </style>
+    <script type="text/javascript">
+    (function () {
+        var KEY = 'consent-analytics';
+        var LEGAL_URL = '../privacidad.html';
+        function loadClarity() {
+            (function(c,l,a,r,i,t,y){
+                c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+                t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+                y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+            })(window, document, "clarity", "script", "zavaie7tsl");
+            /* Señal de consentimiento exigida por Clarity para EEE/Reino Unido/Suiza (desde 31-10-2025) */
+            window.clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: 'granted' });
+        }
+        function choose(value) {
+            try { localStorage.setItem(KEY, value); } catch (e) {}
+            var bar = document.getElementById('cookie-consent');
+            if (bar) bar.remove();
+            if (value === 'granted') loadClarity();
+        }
+        function showBanner() {
+            if (!document.body || document.getElementById('cookie-consent')) return;
+            var es = (document.documentElement.lang || 'es').toLowerCase().indexOf('es') === 0;
+            var bar = document.createElement('div');
+            bar.id = 'cookie-consent';
+            bar.setAttribute('role', 'dialog');
+            bar.setAttribute('aria-live', 'polite');
+            bar.innerHTML = es
+                ? '<div class="cc-title"><i class="fas fa-chart-line"></i> Cookies de analítica</div><p>Este sitio usa cookies de analítica para entender cómo se usa y poder mejorarlo. Sin publicidad. <a href="' + LEGAL_URL + '">Más información</a>.</p><div class="cc-actions"><button type="button" id="cc-reject">Rechazar</button><button type="button" id="cc-accept"><i class="fas fa-check me-1"></i> Aceptar</button></div>'
+                : '<div class="cc-title"><i class="fas fa-chart-line"></i> Analytics cookies</div><p>This site uses analytics cookies to understand how it is used and to improve it. No advertising. <a href="' + LEGAL_URL + '">More information</a>.</p><div class="cc-actions"><button type="button" id="cc-reject">Decline</button><button type="button" id="cc-accept"><i class="fas fa-check me-1"></i> Accept</button></div>';
+            document.body.appendChild(bar);
+            document.getElementById('cc-accept').addEventListener('click', function () { choose('granted'); });
+            document.getElementById('cc-reject').addEventListener('click', function () { choose('denied'); });
+        }
+        /* Permite cambiar la elección desde la página de privacidad */
+        window.resetCookieConsent = function () {
+            try { localStorage.removeItem(KEY); } catch (e) {}
+            location.reload();
+        };
+        var choice = null;
+        try { choice = localStorage.getItem(KEY); } catch (e) {}
+        if (choice === 'granted') { loadClarity(); return; }
+        if (choice === 'denied') { return; }
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', showBanner);
+        } else {
+            showBanner();
+        }
+    })();
+    </script>
 </head>
 <body>
     <!-- Particles.js Container -->
@@ -249,6 +311,7 @@
     <footer class="text-center py-4">
         <span id="age" hidden></span>
         <p>&copy; <span id="year"></span> Samuel Mazo. Todos los derechos reservados. Diseñado con <i class="fas fa-heart" style="color: var(--neon-red);"></i> y Código.</p>
+        <p class="mt-2"><a href="../privacidad.html" class="text-decoration-none" style="color: var(--neon-blue);"><i class="fas fa-shield-halved me-1"></i>Privacidad y Términos</a></p>
     </footer>
 
     <!-- Scripts -->
