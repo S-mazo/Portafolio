@@ -1,6 +1,9 @@
 document.addEventListener('DOMContentLoaded', function () {
 
-    document.getElementById('year').textContent = new Date().getFullYear();
+    const yearEl = document.getElementById('year');
+    if (yearEl) {
+        yearEl.textContent = new Date().getFullYear();
+    }
 
     const birthDate = new Date(2006, 3, 18); 
     const today = new Date();
@@ -11,7 +14,10 @@ document.addEventListener('DOMContentLoaded', function () {
         age--;
     }
     
-    document.getElementById('age').textContent = age;
+    const ageEl = document.getElementById('age');
+    if (ageEl) {
+        ageEl.textContent = age;
+    }
 
     // Accesibilidad: respetar la preferencia de movimiento reducido del sistema
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -92,9 +98,9 @@ document.addEventListener('DOMContentLoaded', function () {
     const scrollToDiscoverBtn = document.getElementById('scroll-to-discover-btn');
     if (scrollToDiscoverBtn) {
         scrollToDiscoverBtn.addEventListener('click', function() {
-            const educationSection = document.getElementById('education');
-            if (educationSection) {
-                educationSection.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+            const experienceSection = document.getElementById('experience');
+            if (experienceSection) {
+                experienceSection.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
             }
         });
     }
@@ -111,6 +117,15 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     const hiddenSections = document.querySelectorAll('.hidden-section');
+    let observer = null;
+
+    const revealSection = (section) => {
+        section.classList.add('visible-section');
+        section.classList.remove('hidden-section');
+        if (observer) {
+            observer.unobserve(section);
+        }
+    };
 
     if (prefersReducedMotion) {
         // Sin animaciones: mostrar todas las secciones de inmediato
@@ -122,17 +137,16 @@ document.addEventListener('DOMContentLoaded', function () {
         const observerOptions = {
             root: null, // viewport
             rootMargin: '0px',
-            // Umbral bajo: secciones muy altas (p. ej. Proyectos en móvil)
-            // nunca llegan al 25 % visibles a la vez y quedarían ocultas
-            threshold: 0.15
+            // Umbral mínimo: secciones muy altas (p. ej. Proyectos en móvil)
+            // nunca alcanzan un porcentaje alto de visibilidad y quedarían ocultas
+            threshold: 0.01
         };
 
-        const observer = new IntersectionObserver((entries, observer) => {
+        observer = new IntersectionObserver((entries, obs) => {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
-                    entry.target.classList.add('visible-section');
-                    entry.target.classList.remove('hidden-section');
-                    observer.unobserve(entry.target); // Stop observing once visible
+                    revealSection(entry.target);
+                    obs.unobserve(entry.target); // Stop observing once visible
                 }
             });
         }, observerOptions);
@@ -140,6 +154,25 @@ document.addEventListener('DOMContentLoaded', function () {
         hiddenSections.forEach(section => {
             observer.observe(section);
         });
+
+        // Red de seguridad: revelar cualquier sección ya visible en el viewport
+        // (carga inicial, scroll táctil o saltos por ancla)
+        const revealVisibleSections = () => {
+            const pending = document.querySelectorAll('.hidden-section');
+            if (!pending.length) {
+                window.removeEventListener('scroll', revealVisibleSections);
+                return;
+            }
+            pending.forEach(section => {
+                const rect = section.getBoundingClientRect();
+                if (rect.top < window.innerHeight && rect.bottom > 0) {
+                    revealSection(section);
+                }
+            });
+        };
+
+        revealVisibleSections();
+        window.addEventListener('scroll', revealVisibleSections, { passive: true });
     }
 
     const favicon = document.getElementById('favicon');
@@ -165,7 +198,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const crowImage = document.getElementById('crow-overlay');
     if (crowImage) {
         const openGithub = () => {
-            window.open('https://github.com/S-mazo');
+            window.open('https://github.com/S-mazo', '_blank', 'noopener,noreferrer');
         };
         crowImage.addEventListener('click', openGithub);
         // Accesible por teclado: Enter o espacio

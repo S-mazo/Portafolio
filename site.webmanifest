@@ -1,0 +1,21 @@
+{
+  "name": "Samuel Mazo — Portfolio",
+  "short_name": "S-mazo",
+  "description": "Computer Engineering portfolio of Samuel Mazo: Python, Rust, Kotlin, Android, AI, and DevOps projects.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0a1a",
+  "theme_color": "#0a0a1a",
+  "icons": [
+    {
+      "src": "/img/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/img/Cuervo%20black.png",
+      "sizes": "1257x1287",
+      "type": "image/png"
+    }
+  ]
+}
